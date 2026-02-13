@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saint-Valentin · Surprise pour Isaline</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg1:#080412;
+--bg2:#0f0816;
+--accent1:#ff4d8b;
+--accent2:#6ec8ff;
+--muted:#bdbdbd;
+--card: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+body, html{margin:0;padding:0;height:100%;font-family:"Poppins",sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(180deg,rgba(0,0,0,0.25),transparent);position:sticky;top:0;z-index:50}
+header .logo{display:flex;align-items:center;gap:10px}
+header .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(90deg,var(--accent1),var(--accent2))}
+nav a{color:var(--muted);margin-left:12px;text-decoration:none;font-weight:700}
+nav a.active{color:#fff;text-shadow:0 0 12px rgba(110,200,255,0.08)}
+main{padding:20px;max-width:1200px;margin:0 auto}
+.page{display:none;position:relative;overflow:hidden;padding:20px;border-radius:12px;background:var(--card)}
+.page.visible{display:block}
+h1,h2,h3{margin:0 0 12px 0}
+p.lead{color:var(--muted)}
+.big-button{padding:12px 20px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#111;font-weight:900;cursor:pointer;border:none;box-shadow:0 10px 20px rgba(0,0,0,0.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.card{padding:16px;border-radius:12px;background:var(--card)}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;font-weight:700;color:var(--muted);margin:4px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+.result{margin-top:10px;font-weight:800;min-height:22px}
+.win{color:#9ef08f}
+.lose{color:#ff8080}
+.overlay-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
+.floating-emoji{position:absolute;font-size:20px;pointer-events:none;animation:floaty 3s linear infinite}
+@keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+.val-buttons{display:flex;gap:16px;position:relative;margin-top:18px;justify-content:center}
+.btn-yes{padding:12px 24px;background:linear-gradient(90deg,#ff6aa3,#ff2e6d);border:none;border-radius:40px;color:white;font-weight:800;cursor:pointer;transition:transform 0.2s}
+.btn-no{padding:12px 24px;border:2px solid rgba(255,255,255,0.05);border-radius:40px;color:var(--muted);cursor:pointer;position:relative;transition:transform 0.2s}
+.letter{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent)}
+footer{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:760px){.val-buttons{flex-direction:column;gap:10px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo"><div class="dot"></div><div>Surprise Saint-Valentin</div></div>
+<nav>
+<a href="#home" data-nav class="active">Accueil</a>
+<a href="#quiz" data-nav>Quiz</a>
+<a href="#val" data-nav>Grande question</a>
+<a href="#lettre" data-nav>Lettre</a>
+<a href="#game" data-nav>Mini-jeu</a>
+</nav>
+</header>
+
+<main>
+<!-- Accueil -->
+<section id="home" class="page visible">
+<div class="card">
+<h1>Isaline — Une surprise pour toi 💌</h1>
+<p class="lead">Alou a préparé un site spécial : quiz, animations et une lettre pleine de cœur.</p>
+<button class="big-button" id="startBtn">Démarrer</button>
+</div>
+</section>
+
+<!-- Quiz -->
+<section id="quiz" class="page">
+<canvas class="overlay-canvas" id="canvasQuiz"></canvas>
+<h2>Quiz spécial</h2>
+<div class="grid" id="quizGrid"></div>
+<div class="card" id="finalScoreWrap" hidden>
+<h3>Score final</h3>
+<div id="scoreText"></div>
+</div>
+</section>
+
+<!-- Valentine -->
+<section id="val" class="page">
+<h2>Veux-tu être ma Valentine ? 💌</h2>
+<div class="val-buttons">
+<button class="btn-yes" id="btnYes">Oui</button>
+<button class="btn-no" id="btnNo">Non</button>
+</div>
+<div class="letter" id="valResult" style="margin-top:12px;display:none;"></div>
+</section>
+
+<!-- Lettre -->
+<section id="lettre" class="page">
+<h2>À quel point je suis heureux d'être avec toi</h2>
+<div class="card letter" id="letterText"></div>
+<button class="btn" id="animateHearts">Faire pleuvoir des cœurs 💖</button>
+<div id="globalHearts"></div>
+</section>
+
+<!-- Mini-jeu -->
+<section id="game" class="page">
+<h2>Mini-jeu : Attrape les cœurs 💖</h2>
+<canvas id="gameCanvas" width="960" height="340"></canvas>
+<div class="score-box">
+<div>Cœurs attrapés : <span id="gameScore">0</span></div>
+<div>
+<button class="btn" id="startGame">Démarrer</button>
+<button class="btn" id="resetGame">Réinitialiser</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>Fait avec ❤️ par Alou</footer>
+
+<script>
+// CONFIG
+const config = {
+tonPrénom: "Alou",
+prenomDestinataire: "Isasa",
+texteYesValentine: "T'as gagné Alou ! 💘 Je t'aime Isaline ❤️❤️❤️",
+texteNoValentine: "T'es méchante 😭😭😭",
+texteGagne: "T'as gagné 🎉",
+textePerdu: "T'as perdu 😢",
+showFinalScore: true
+};
+const lettreTexte = `Isaline ma petite Isa d’amour à moi je voulais te dire merci merci pour cet année incroyable même si on s’est rencontrer en Juin merci d’être toi merci d’être ma copine t’es la plus incroyable des copines je t’aime vraiment ...`; // texte complet ici
+
+// NAVIGATION
+const navLinks=document.querySelectorAll('[data-nav]');
+function showPage(hash){hash=hash||'#home';navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===hash));document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));const el=document.querySelector(hash);if(el)el.classList.add('visible')}
+window.addEventListener('hashchange',()=>showPage(location.hash));
+showPage(location.hash||'#home');
+document.getElementById('startBtn').addEventListener('click',()=>location.hash='#quiz');
+
+// QUIZ
+const quizGrid=document.getElementById('quizGrid');
+let correctCount=0,answeredCount=0;
+const questions=[
+{id:'couleurPref',text:"C'est quoi ma couleur préférée ?",choices:["bleu","jaune"],good:"bleu"},
+{id:'veuxTuMaimer',text:"Veux-tu m'aimer ?",choices:["oui","non"],good:"oui"},
+{id:'boissonPref',text:"C'est quoi ma boisson préférée ?",choices:["oasis","coca"],good:"oasis"},
+{id:'sportPref',text:"Je fais quoi comme sport ?",choices:["basket","foot"],good:"basket"}
+];
+function createQuestion(q){
+const div=document.createElement('div');div.className='card';div.innerHTML=`<strong>${q.text}</strong><div class="answers"></div><div class="result"></div>`;
+const ansWrap=div.querySelector('.answers');
+q.choices.forEach(choice=>{
+const btn=document.createElement('button');btn.className='btn';btn.textContent=choice;
+btn.addEventListener('click',()=>handleAnswer(q,choice,div));
+ansWrap.appendChild(btn);
+});
+return div;
+}
+function handleAnswer(q,selected,container){
+if(container.dataset.answered==='true')return;
+container.dataset.answered='true';
+answeredCount++;
+const correct=q.good.toLowerCase(),pick=selected.toLowerCase();
+const res=container.querySelector('.result');
+if(correct===pick){correctCount++;res.innerHTML=`<span class="win">${config.texteGagne}</span>`;emitHearts(10)}
+else{res.innerHTML=`<span class="lose">${config.textePerdu}</span>`;emitHearts(6)}
+if(answeredCount>=questions.length && config.showFinalScore){displayFinalScore()}
+}
+questions.forEach(q=>quizGrid.appendChild(createQuestion(q)));
+function displayFinalScore(){
+const wrap=document.getElementById('finalScoreWrap');
+wrap.hidden=false;
+const scoreText=document.getElementById('scoreText');
+scoreText.textContent=`${correctCount} / ${questions.length} bonnes réponses`;
+emitHearts(20);
+}
+
+// VALENTINE
+const btnYes=document.getElementById('btnYes'),btnNo=document.getElementById('btnNo'),valResult=document.getElementById('valResult');
+btnYes.addEventListener('click',()=>{
+valResult.style.display='block';
+valResult.innerHTML=`<strong>${config.texteYesValentine}</strong>`;
+emitHearts(40);
+});
+btnNo.addEventListener('mouseenter',()=>{btnNo.style.transform=`translate(${Math.random()*120}px,${Math.random()*40}px)`;});
+
+// LETTRE
+document.getElementById('letterText').textContent=lettreTexte;
+document.getElementById('animateHearts').addEventListener('click',()=>emitHearts(50));
+function emitHearts(n){const wrap=document.getElementById('globalHearts');for(let i=0;i<n;i++){const h=document.createElement('div');h.className='floating-emoji';h.textContent='💖';h.style.left=Math.random()*90+'%';h.style.top='-10%';h.style.fontSize=(10+Math.random()*30)+'px';wrap.appendChild(h);setTimeout(()=>h.remove(),3000);}}
+
+// MINI-JEU
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+let player={x:canvas.width/2,y:canvas.height-30,w:60,h:12},hearts=[],gameScore=0,keys={};
+function resetGame(){hearts=[];gameScore=0;document.getElementById('gameScore').textContent=gameScore;player.x=canvas.width/2;}
+resetGame();
+function spawnHeart(){hearts.push({x:Math.random()*(canvas.width-20)+10,y:-20,vy:2+Math.random()*2,r:10+Math.random()*15});}
+function updateGame(){if(keys['ArrowLeft'])player.x-=5;if(keys['ArrowRight'])player.x+=5;player.x=Math.max(player.w/2,Math.min(canvas.width-player.w/2,player.x));hearts.forEach((h,i)=>{h.y+=h.vy;if(h.y+10>player.y && h.x>player.x-player.w/2 && h.x<player.x+player.w/2){hearts.splice(i,1);gameScore++;document.getElementById('gameScore').textContent=gameScore;emitHearts(4)}else if(h.y>canvas.height+20){hearts.splice(i,1)}});}
+function drawGame(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='rgba(255,255,255,0.06)';ctx.fillRect(player.x-player.w/2,player.y,player.w,player.h);hearts.forEach(h=>{ctx.font=h.r+'px serif';ctx.fillText('💖',h.x,h.y);});}
+let gameRunning=false;
+function loopGame(){if(!gameRunning)return;updateGame();drawGame();requestAnimationFrame(loopGame);}
+document.getElementById('startGame').addEventListener('click',()=>{gameRunning=true;loopGame();});
+document.getElementById('resetGame').addEventListener('click',()=>{gameRunning=false;resetGame();drawGame();});
+window.addEventListener('keydown',e=>keys[e.key]=true);window.addEventListener('keyup',e=>keys[e.key]=false);
+
+</script>
+</body>
+</html>
